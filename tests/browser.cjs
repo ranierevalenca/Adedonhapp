@@ -8,8 +8,10 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 let server, browser, base;
+let serverUnavailable = false;
 test.before(async () => {
   server = http.createServer(async (req,res) => {
+    if (serverUnavailable) { req.socket.destroy(); return; }
     const url = new URL(req.url,'http://localhost');
     const file = path.join(root, url.pathname === '/' ? 'index.html' : url.pathname);
     if (!file.startsWith(root + path.sep)) { res.writeHead(403).end(); return; }
@@ -87,11 +89,20 @@ test('PWA abre offline após instalação e mantém campeonato', async () => {
   await page.goto(base); await roster(page);
   await page.evaluate(()=>navigator.serviceWorker.ready);
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
-  await ctx.setOffline(true); await page.reload();
-  assert.match(await page.locator('#players-list').innerText(),/Ana/);
-  await page.locator('#start-championship').click(); await page.locator('#new-round').click();
-  assert.equal(await page.locator('#stop-round').isEnabled(),true);
-  await ctx.close();
+  // WebKit's offline emulation can reject top-level navigation internally.
+  // Simulate an unavailable origin at the transport layer on both engines;
+  // additionally use Chromium's network-offline emulation.
+  serverUnavailable = true;
+  try {
+    if (browserType === chromium) await ctx.setOffline(true);
+    await page.reload();
+    assert.match(await page.locator('#players-list').innerText(),/Ana/);
+    await page.locator('#start-championship').click(); await page.locator('#new-round').click();
+    assert.equal(await page.locator('#stop-round').isEnabled(),true);
+  } finally {
+    serverUnavailable = false;
+    await ctx.close();
+  }
 });
 
 test('migração do armazenamento da versão antiga mantém histórico e backup', async () => {
