@@ -1,176 +1,48 @@
 # Adedonha Bribs Championship
 
-**Competição oficial de criatividade.**
+Jogo de Adedonha em modo campeonato local, de 2 a 10 jogadores.
 
-Webapp moderno para jogar Adedonha em modo campeonato com cadastro de jogadores, múltiplas rodadas, pontuação automática e ranking geral acumulado.
+**Versão candidata 2026.12.22-rc.2** — estabilização do núcleo. O multiplayer entre celulares ainda não está disponível. Compartilhar uma configuração cria uma partida independente, sem trocar respostas, cronômetro ou ranking.
 
-## Link do site (GitHub Pages)
+## Jogar
 
-URL final deste repositório:
+1. Cadastre os jogadores (nomes únicos) e escolha de 1 a 999 rodadas ou ilimitado.
+2. Inicie o campeonato e sorteie uma letra. O cronômetro é de 5 minutos.
+3. Preencha as categorias no mesmo aparelho. Stop encerra a rodada; o tempo também a encerra automaticamente.
+4. Na etapa de revisão, anule respostas inadequadas à categoria ou às regras do grupo. A verificação automática é apenas da inicial, não do significado.
+5. Confirme a pontuação: 10 pontos por palavra única, 5 por repetida na mesma categoria e 0 por vazia/inválida. A comparação ignora acentos, caixa e espaços redundantes.
+6. O ranking é acumulado somente para rodadas pontuadas. Empates no total são reconhecidos. Ao esgotar as 26 letras, começa um novo ciclo.
+7. Abra Ranking Geral para imprimir ou salvar em PDF pelo navegador. O histórico detalha as respostas das rodadas novas.
+8. O campeonato local é salvo no navegador. A primeira abertura migra o histórico anterior quando válido, sem apagar a chave original. Respostas em andamento da versão antiga não eram salvas e não podem ser recuperadas. Não use duas abas para editar a mesma partida.
 
-```txt
-https://ranierevalenca.github.io/Adedonhapp/
+O link compartilhado contém somente a configuração da partida (incluindo nomes dos jogadores), codificada, não criptografada; compartilhe com consentimento. O QR externo foi removido nesta etapa para evitar repassar dados a terceiros. Links antigos podem importar a configuração, sem sincronização online.
+
+## Executar e testar
+
+Sem build e sem dependências para a aplicação:
+```sh
+python3 -m http.server 4173
+```
+Abra http://localhost:4173. Para os testes unitários use Node.js 22+:
+```sh
+npm test
 ```
 
-> Se o GitHub Pages ainda estiver processando, aguarde 1–3 minutos e atualize.
+Para executar os testes de interface também:
 
-## Como usar
-
-1. Cadastre de 2 a 10 jogadores com nome e avatar (emoji/cor).
-2. Escolha o número de rodadas (ou ilimitado).
-3. Clique em **Iniciar Campeonato**.
-4. Em cada rodada, clique em **Nova Rodada** para sortear a letra e iniciar o timer.
-5. Preencha as categorias e clique em **Finalizar Rodada e Pontuar**.
-6. Abra **Ranking Geral** para acompanhar pódio, vitórias e média por rodada.
-
-## Funcionalidades
-
-- Cadastro de jogadores (2 a 10)
-- Rodadas com sorteio de letra sem repetição
-- Definição manual do número de rodadas (ou ilimitado)
-- Timer de 5 minutos com alerta no último minuto
-- Validação automática por letra
-- Validação por letra inicial da rodada (sem bloqueio por dicionário)
-- Pontuação automática (10 único, 5 repetido, 0 inválido/vazio)
-- Ranking acumulado (pontos, vitórias, média)
-- Histórico de rodadas
-- Tema claro/escuro
-- Persistência local com `localStorage`
-- Exportação de ranking para PDF (via impressão do navegador)
-- Botão **Instalar App** (PWA) para criar atalho no celular
-- Botão **Atualizar App** para limpar cache/service worker e carregar a versão mais nova
-- QR Code da partida para compartilhar o estado inicial e entrar em outros dispositivos
-- Botão **Compartilhar WhatsApp** para enviar link da partida
-- Permissões por link/QR: convidado escolhe o próprio nome da lista, não pode adicionar/editar jogadores e não pode iniciar nova rodada
-- Botão **Stop** disponível para todos os participantes da partida
-- Sincronização de letra e tempo entre telas da mesma sala (host sincroniza convidados)
-
-## Rodar localmente
-
-Sem build:
-
-```bash
-python3 -m http.server 4173 --bind 0.0.0.0
+```sh
+npm install
+npx playwright install chromium webkit
+npm run test:browser
+BROWSER=webkit npm run test:browser
 ```
 
-Abra `http://localhost:4173`.
+GitHub Pages: https://ranierevalenca.github.io/Adedonhapp/
 
----
+## PWA
 
-## Publicar no GitHub Pages (passo a passo exato para `ranierevalenca/Adedonhapp`)
+Instalação depende do navegador (no iPhone use o menu Compartilhar > Adicionar à Tela de Início). Após carregar uma vez, o shell pode abrir offline. A atualização usa um cache versionado e não apaga dados nem caches de outros aplicativos. Se uma versão nova esperar pela anterior, feche todas as abas/janelas da versão antiga e reabra.
 
-> Execute estes comandos no terminal, dentro da pasta do projeto.
+## Próxima etapa
 
-### 1) Inicializar Git e conectar ao repositório correto
-
-```bash
-git init
-git add .
-git commit -m "feat: publicar Adedonha Bribs Championship"
-git branch -M main
-git remote remove origin 2>/dev/null || true
-git remote add origin "https://github.com/ranierevalenca/Adedonhapp.git"
-git push -u origin main
-```
-
-### 2) Ativar GitHub Pages
-
-No GitHub:
-- Abra: `https://github.com/ranierevalenca/Adedonhapp`
-- Vá em **Settings** → **Pages**
-- Em **Source**, selecione **Deploy from a branch**
-- Escolha **Branch: main** e **Folder: / (root)**
-- Clique em **Save**
-
-### 3) Abrir o site publicado
-
-```txt
-https://ranierevalenca.github.io/Adedonhapp/
-```
-
----
-
-## Open Graph / WhatsApp preview
-
-Este projeto já inclui:
-- `favicon.svg` (ícone do site)
-- `og-image.svg` (imagem para preview)
-- metas Open Graph e Twitter no `index.html`
-
-Após publicar, para preview mais consistente no WhatsApp, prefira usar URL absoluta da imagem OG, por exemplo:
-
-```txt
-https://ranierevalenca.github.io/Adedonhapp/og-image.svg
-```
-
-
-## Sobre o QR Code
-
-O QR Code compartilha um **snapshot da partida** (jogadores, limite de rodadas e letras usadas).
-Não há sincronização em tempo real entre dispositivos nesta versão sem backend.
-
-
-## Corrigir merge com conflito resolvido em "both" (guia rápido)
-
-Se você fez merge e marcou **both** por engano, use este fluxo:
-
-### Opção A — antes de concluir o merge
-
-```bash
-git status
-# para aceitar o que já estava na sua branch (current/ours)
-git checkout --ours app.js index.html styles.css README.md
-# para aceitar o que veio da outra branch (incoming/theirs)
-git checkout --theirs app.js index.html styles.css README.md
-
-# depois revise e marque como resolvido
-git add app.js index.html styles.css README.md
-git commit -m "Resolve conflitos escolhendo current/theirs corretamente"
-```
-
-### Opção B — merge já concluído e quebrado
-
-```bash
-# 1) encontre o commit anterior ao merge ruim
-git log --oneline --graph -n 15
-
-# 2) volte para o commit anterior (mantendo histórico limpo)
-git reset --hard <COMMIT_ANTES_DO_MERGE>
-
-# 3) refaça o merge
-git merge <NOME_DA_BRANCH>
-
-# 4) em cada arquivo conflitante, escolha a versão correta
-# current
-# git checkout --ours <arquivo>
-# incoming
-# git checkout --theirs <arquivo>
-
-# 5) finalize
-git add .
-git commit -m "Refaz merge e resolve conflitos corretamente"
-git push --force-with-lease
-```
-
-### Dica
-
-Depois de resolver, rode pelo menos:
-
-```bash
-node --check app.js
-python3 -m http.server 4173 --bind 0.0.0.0
-```
-
-E abra o app para validar layout/pontuação antes do merge final.
-
-
-## Se o site publicado abrir com layout duplicado ou botões sem funcionar
-
-Isso normalmente é cache antigo do navegador/service worker após merge com conflito.
-
-1. Faça deploy da versão mais recente do repositório.
-2. No navegador, use **Ctrl+F5** (ou "Limpar dados do site").
-3. Feche e abra novamente a aba do app.
-4. Se necessário, desinstale o app PWA e instale de novo.
-
-Nesta versão o cache foi versionado para forçar atualização dos arquivos mais novos.
+Multiplayer real requer um serviço remoto autenticado com salas, respostas, controle de acesso, relógio e ranking autoritativos. Não simular rede com armazenamento local. Antes de publicar uma versão estável, testar dispositivos reais, instalação offline e migração.
