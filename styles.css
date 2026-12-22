@@ -74,3 +74,25 @@ td input { width: 100%; }
 }
 
 #build-version { display: block; margin-top: .25rem; color: var(--muted); }
+
+/* Estados e revisão de rodada */
+.btn:disabled { opacity: .48; cursor: not-allowed; }
+.btn.small { padding: .3rem .5rem; font-size: .8rem; width: auto; }
+.player-list li { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+#status-message { margin: 0; color: var(--muted); font-weight: 600; }
+#status-message:empty { display: none; }
+#round-status { font-weight: 600; }
+#championship-progress { color: var(--muted); }
+.review-check { display: flex; align-items: center; justify-content: center; font-size: .75rem; white-space: nowrap; margin-top: .3rem; }
+.review-check input { width: auto; }
+dialog { width: min(94vw, 700px); max-height: 85vh; overflow: auto; border: 1px solid #cfd6e6; border-radius: 14px; background: var(--surface); color: var(--text); }
+dialog::backdrop { background: #0007; }
+.ranking-table { min-width: 0; }
+#room-link { width: 100%; }
+#print-report { display: none; }
+@media print {
+  body { background: white; color: black; }
+  body > :not(#print-report) { display: none !important; }
+  #print-report { display: block !important; color: black; }
+  #print-report table { min-width: 0; }
+}

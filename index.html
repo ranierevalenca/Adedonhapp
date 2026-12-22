@@ -2,6 +2,7 @@
 <html lang="pt-BR" data-theme="light">
   <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' data:; object-src 'none'; base-uri 'none'; connect-src 'self'; worker-src 'self';" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Adedonha Bribs Championship</title>
     <meta name="description" content="Webapp moderno para jogar Adedonha em modo campeonato com ranking geral." />
@@ -18,7 +19,7 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" href="./favicon.svg" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=20260302" />
+    <link rel="stylesheet" href="styles.css?v=20261222rc1" />
   </head>
   <body>
     <header class="app-header">
@@ -27,9 +28,9 @@
         <p>Competição oficial de criatividade.</p>
       </div>
       <div class="header-actions">
-        <small id="room-role-hint" class="role-hint hidden"></small>
+        <small class="role-hint">Modo local — jogue neste dispositivo. Multiplayer online ainda não disponível.</small>
         <button id="install-app" class="btn secondary hidden">Instalar App</button>
-        <button id="create-room" class="btn secondary">Criar partida (QR)</button>
+        <button id="create-room" class="btn secondary">Compartilhar configuração</button>
         <button id="toggle-theme" class="btn ghost">🌙/☀️ Tema</button>
         <button id="open-ranking" class="btn secondary">Ranking Geral</button>
         <button id="share-whatsapp" class="btn secondary">Compartilhar WhatsApp</button>
@@ -38,6 +39,8 @@
     </header>
 
     <main class="container">
+      <p id="storage-warning" class="role-hint hidden" role="alert"></p>
+      <p id="status-message" role="status" aria-live="polite"></p>
       <section id="setup-card" class="card">
         <h2>Cadastro de Jogadores</h2>
         <div class="grid two">
@@ -55,7 +58,7 @@
 
         <div class="grid two">
           <label>Número de rodadas (manual)
-            <input id="round-limit" type="number" min="1" step="1" value="5" />
+            <input id="round-limit" type="number" min="1" max="999" step="1" value="5" />
           </label>
           <label class="checkbox-row">
             <input id="round-unlimited" type="checkbox" />
@@ -64,16 +67,10 @@
         </div>
 
         <div class="join-card">
-          <label>Entrar em partida por link/QR
+          <label>Importar configuração de jogadores por link
             <input id="join-link" type="text" placeholder="Cole aqui o link recebido" />
           </label>
-          <button id="join-room" class="btn ghost">Entrar na partida</button>
-          <div id="guest-player-wrap" class="hidden">
-            <label>Escolha seu nome na partida
-              <select id="guest-player-select"></select>
-            </label>
-            <button id="confirm-guest-player" class="btn secondary">Confirmar nome</button>
-          </div>
+          <button id="join-room" class="btn ghost">Importar configuração</button>
         </div>
 
         <div class="actions">
@@ -90,7 +87,8 @@
           <button id="stop-round" class="btn danger">Stop</button>
         </div>
 
-        <div id="draw-animation" class="draw-animation hidden">Sorteando letra...</div>
+        <p id="round-status" role="status"></p>
+        <p id="championship-progress"></p>
         <div id="letter-display" class="letter-display">-</div>
         <small>Letras usadas: <span id="used-letters">nenhuma</span></small>
 
@@ -105,7 +103,9 @@
           </table>
         </div>
         <div class="actions">
-          <button id="finish-round" class="btn secondary">Finalizar Rodada e Pontuar</button>
+          <button id="finish-round" class="btn secondary">Confirmar pontuação</button>
+          <button id="show-champion" class="btn primary hidden">Ver resultado final</button>
+          <button id="reset-active" class="btn danger">Novo campeonato</button>
         </div>
       </section>
 
@@ -118,15 +118,22 @@
     <dialog id="ranking-modal">
       <h2>Ranking Geral</h2>
       <div id="ranking-content"></div>
-      <button id="close-ranking" class="btn">Fechar</button>
+      <div class="actions"><button id="export-ranking-btn" class="btn secondary">Imprimir / salvar PDF</button><button id="close-ranking" class="btn">Fechar</button></div>
     </dialog>
 
     <dialog id="room-modal">
-      <h2>QR Code da partida</h2>
-      <p>Escaneie o QR ou compartilhe o link para os jogadores entrarem na mesma partida (snapshot inicial).</p>
-      <img id="room-qr" alt="QR da partida" />
-      <textarea id="room-link" readonly></textarea>
+      <h2>Compartilhar configuração</h2>
+      <p>O link contém os nomes, avatares e o limite de rodadas. Quem o receber poderá criar uma partida independente, sem sincronização online. Compartilhe apenas com pessoas autorizadas.</p>
+      <label>Link de configuração<textarea id="room-link" readonly></textarea></label>
+      <button id="copy-room-link" class="btn secondary">Copiar link</button>
+      <p id="copy-status" role="status"></p>
       <button id="close-room-modal" class="btn">Fechar</button>
+    </dialog>
+
+    <dialog id="import-modal">
+      <h2>Importar configuração?</h2>
+      <p id="import-summary"></p>
+      <div class="actions"><button id="confirm-import" class="btn primary">Importar e substituir</button><button id="cancel-import" class="btn ghost">Cancelar</button></div>
     </dialog>
 
     <dialog id="champion-modal">
@@ -139,15 +146,22 @@
       </div>
     </dialog>
 
+    <section id="print-report" aria-hidden="true">
+      <h1>Ranking — Adedonha Bribs Championship</h1>
+      <p id="print-summary"></p>
+      <div id="print-ranking"></div>
+    </section>
+
     <footer class="app-footer">
       <p>© 2026 Raniere Valença — Adedonha Bribs Championship.</p>
-      <small id="build-version">Build: 2026.03.02</small>
+      <small id="build-version">Build: 2026.12.22-rc.1</small>
     </footer>
 
     <audio id="alert-sound" preload="auto">
       <source src="data:audio/wav;base64,UklGRlQAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YTAAAAAAAP//AAD//wAA//8AAP//AAD//wAA" type="audio/wav" />
     </audio>
 
-    <script src="app.js?v=20260302"></script>
+    <script src="game.js?v=20261222rc1"></script>
+    <script src="app.js?v=20261222rc1"></script>
   </body>
 </html>
