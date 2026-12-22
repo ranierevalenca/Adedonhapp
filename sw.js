@@ -1,9 +1,9 @@
-const CACHE = 'adedonha-bribs-20261222rc1';
+const CACHE = 'adedonha-bribs-20261222rc2';
 const PREFIX = 'adedonha-bribs-';
 const ASSETS = [
-  './', './index.html', './styles.css?v=20261222rc1',
-  './game.js?v=20261222rc1', './app.js?v=20261222rc1',
-  './favicon.svg', './og-image.svg', './manifest.webmanifest'
+  './', './index.html', './styles.css?v=20261222rc2',
+  './game.js?v=20261222rc2', './app.js?v=20261222rc2',
+  './favicon.svg', './icon-192.png', './icon-512.png', './og-image.svg', './manifest.webmanifest'
 ];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));

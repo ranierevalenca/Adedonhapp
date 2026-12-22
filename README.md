@@ -2,7 +2,7 @@
 
 Jogo de Adedonha em modo campeonato local, de 2 a 10 jogadores.
 
-**Versão candidata 2026.12.22-rc.1** — estabilização do núcleo. O multiplayer entre celulares ainda não está disponível. Compartilhar uma configuração cria uma partida independente, sem trocar respostas, cronômetro ou ranking.
+**Versão candidata 2026.12.22-rc.2** — estabilização do núcleo. O multiplayer entre celulares ainda não está disponível. Compartilhar uma configuração cria uma partida independente, sem trocar respostas, cronômetro ou ranking.
 
 ## Jogar
 
@@ -32,8 +32,9 @@ Para executar os testes de interface também:
 
 ```sh
 npm install
-npx playwright install chromium
+npx playwright install chromium webkit
 npm run test:browser
+BROWSER=webkit npm run test:browser
 ```
 
 GitHub Pages: https://ranierevalenca.github.io/Adedonhapp/

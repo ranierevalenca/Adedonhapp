@@ -2,7 +2,7 @@
 const G = window.AdedonhaGame;
 const KEY = 'adedonha_championship_v2';
 const LEGACY_KEY = 'adedonha_championship_v1';
-const BUILD_VERSION = '2026.12.22-rc.1';
+const BUILD_VERSION = '2026.12.22-rc.2';
 const $ = id => document.getElementById(id);
 let state = G.fresh();
 let lastSaved = null;
@@ -126,6 +126,7 @@ function renderAnswers() {
     row.append(node('th', p.avatar + ' ' + p.name));
     for (const c of G.CATEGORIES) {
       const td = node('td');
+      td.dataset.label = c.charAt(0).toUpperCase() + c.slice(1);
       const input = node('input'); input.maxLength = 120; input.dataset.cat = c;
       input.setAttribute('aria-label', p.name + ' — ' + c);
       const a = round?.answers[p.id][c];
@@ -149,7 +150,7 @@ function renderAnswers() {
       }
       row.append(td);
     }
-    row.append(node('td', String(result?.scores[p.id] ?? previous?.scores[p.id] ?? 0), 'score'));
+    const score = node('td', String(result?.scores[p.id] ?? previous?.scores[p.id] ?? 0), 'score'); score.dataset.label = 'Pontos'; row.append(score);
     return row;
   }));
 }
@@ -242,7 +243,7 @@ function reset() {
     storageBlocked = false;
     try { lastSaved = localStorage.getItem(KEY); } catch { /* Report via save. */ }
   }
-  action(() => { state = G.fresh(state.theme); setupInputs(); $('champion-modal').close(); message('Novo campeonato pronto.'); }, true);
+  action(() => { state = G.fresh(state.theme); warnedRound = null; setupInputs(); $('champion-modal').close(); message('Novo campeonato pronto.'); }, true);
 }
 function showChampion() {
   const winners = G.winners(state);
@@ -252,7 +253,9 @@ function showChampion() {
 function printRanking() {
   if (!state.players.length) return message('Cadastre os jogadores antes de exportar.');
   $('print-summary').textContent = state.history.length + ' rodadas pontuadas · ' + new Date().toLocaleString('pt-BR');
-  $('print-ranking').replaceChildren($('ranking-content').cloneNode(true));
+  const printable = $('ranking-content').cloneNode(true);
+  printable.removeAttribute('id');
+  $('print-ranking').replaceChildren(printable);
   window.print();
 }
 readState();
@@ -313,7 +316,7 @@ $('confirm-import').onclick = () => {
   if (!importConfig) return;
   if (storageBlocked) { message('Não é possível substituir dados salvos que não foram recuperados.'); return; }
   action(() => {
-    state = { ...G.fresh(state.theme), players: importConfig.players, limit: importConfig.limit };
+    state = { ...G.fresh(state.theme), players: importConfig.players, limit: importConfig.limit }; warnedRound = null;
     setupInputs(); importConfig = null; $('import-modal').close(); cleanImportUrl(); message('Configuração importada. Esta partida é local e independente.');
   }, true);
 };
@@ -334,7 +337,13 @@ $('install-app').onclick = async () => {
 $('force-refresh').onclick = async () => {
   try {
     const reg = 'serviceWorker' in navigator && await navigator.serviceWorker.getRegistration(location.href);
-    if (reg) await reg.update();
+    if (reg) {
+      await reg.update();
+      if (reg.waiting || reg.installing) {
+        message('Atualização encontrada. Feche todas as abas do Adedonha e reabra para aplicar a nova versão. Seu campeonato permanece salvo.');
+        return;
+      }
+    }
   } catch { message('Sem conexão para verificar atualizações.'); return; }
   location.reload();
 };
